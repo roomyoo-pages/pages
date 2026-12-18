@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عيادة الشفاء</title>
+    <style>
+        body {
+            background-color: #f7f5f0;
+            color: #1a1a1a;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            padding-bottom: 80px;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        h1 {
+            color: #0f1b2d;
+            margin: 0 0 8px 0;
+            font-size: 24px;
+        }
+        p {
+            color: #c9a227;
+            margin: 0;
+            font-size: 14px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #0f1b2d;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #c9a227;
+            border-radius: 4px;
+            background-color: #fff;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            background-color: #0f1b2d;
+            color: #c9a227;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            background-color: #25d366;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>عيادة الشفاء</h1>
+        <p>احجز ميعادك بسهولة وسرعة</p>
+    </header>
+
+    <form onsubmit="event.preventDefault(); alert('تم الحجز بنجاح!');">
+        <div class="form-group">
+            <label>اسم المريض</label>
+            <input type="text" required placeholder="اكتب اسمك ثلاثي">
+        </div>
+
+        <div class="form-group">
+            <label>رقم الموبايل</label>
+            <input type="tel" required placeholder="رقم الهاتف للتواصل">
+        </div>
+
+        <div class="form-group">
+            <label>اختر اليوم</label>
+            <input type="date" required>
+        </div>
+
+        <div class="form-group">
+            <label>اختر الساعة</label>
+            <select required>
+                <option value="">اختر ميعاد مناسب</option>
+                <option value="10:00">10:00 صباحاً</option>
+                <option value="12:00">12:00 ظهراً</option>
+                <option value="17:00">05:00 مساءً</option>
+                <option value="19:00">07:00 مساءً</option>
+            </select>
+        </div>
+
+        <button type="submit">تأكيد الحجز</button>
+    </form>
+
+    <a href="https://wa.me/" class="whatsapp-btn">تواصل معنا عبر واتساب</a>
+
+</body>
+</html>
