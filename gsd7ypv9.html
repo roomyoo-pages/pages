@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر الملابس</title>
+    <style>
+        body {
+            background-color: #f7f5f0;
+            color: #1a1a1a;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px;
+        }
+        header {
+            background-color: #0f1b2d;
+            color: #c9a227;
+            padding: 20px;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        header p {
+            margin: 5px 0 0;
+            font-size: 14px;
+            color: #f7f5f0;
+        }
+        .categories {
+            display: flex;
+            overflow-x: auto;
+            background-color: #0f1b2d;
+            padding: 10px;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .category-btn {
+            background-color: transparent;
+            color: #f7f5f0;
+            border: 1px solid #c9a227;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .category-btn.active {
+            background-color: #c9a227;
+            color: #0f1b2d;
+        }
+        .container {
+            padding: 15px;
+        }
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        .product-info h3 {
+            margin: 0 0 5px;
+            font-size: 16px;
+        }
+        .product-info span {
+            color: #c9a227;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .product-item button {
+            background-color: #0f1b2d;
+            color: #c9a227;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .cart-section {
+            margin-top: 20px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #c9a227;
+        }
+        .cart-section h2 {
+            font-size: 18px;
+            margin-top: 0;
+            color: #0f1b2d;
+        }
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: #25d366;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 16px;
+        }
+        .section-content {
+            display: none;
+        }
+        .section-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>أناقة متجرنا</h1>
+        <p>أحدث صيحات الموضة والملابس العصريّة</p>
+    </header>
+
+    <div class="categories">
+        <button class="category-btn active" onclick="showCategory('men')">رجالي</button>
+        <button class="category-btn" onclick="showCategory('women')">حريمي</button>
+        <button class="category-btn" onclick="showCategory('kids')">أطفال</button>
+    </div>
+
+    <div class="container">
+        <div id="men" class="section-content active">
+            <div class="product-item">
+                <div class="product-info">
+                    <h3>قميص رجالي كلاسيك</h3>
+                    <span>350 جنيه</span>
+                </div>
+                <button onclick="addToCart('قميص رجالي كلاسيك', 350)">إضافة</button>
+            </div>
+            <div class="product-item">
+                <div class="product-info">
+                    <h3>بنطلون جينز رجالي</h3>
+                    <span>500 جنيه</span>
+                </div>
+                <button onclick="addToCart('بنطلون جينز رجالي', 500)">إضافة</button>
+            </div>
+        </div>
+
+        <div id="women" class="section-content">
+            <div class="product-item">
+                <div class="product-info">
+                    <h3>فستان سهرة أنيق</h3>
+                    <span>850 جنيه</span>
+                </div>
+                <button onclick="addToCart('فستان سهرة أنيق', 850)">إضافة</button>
+            </div>
+            <div class="product-item">
+                <div class="product-info">
+                    <h3>بلوزة حريمي صيفي</h3>
+                    <span>250 جنيه</span>
+                </div>
+                <button onclick="addToCart('بلوزة حريمي صيفي', 250)">إضافة</button>
+            </div>
+        </div>
+
+        <div id="kids" class="section-content">
+            <div class="product-item">
+                <div class="product-info">
+                    <h3>طقم أطفال خروج</h3>
+                    <span>300 جنيه</span>
+                </div>
+                <button onclick="addToCart('طقم أطفال خروج', 300)">إضافة</button>
+            </div>
+            <div class="product-item">
+                <div class="product-info">
+                    <h3>بيجامة نوم أطفال</h3>
+                    <span>180 جنيه</span>
+                </div>
+                <button onclick="addToCart('بيجامة نوم أطفال', 180)">إضافة</button>
+            </div>
+        </div>
+
+        <div class="cart-section">
+            <h2>سلة الشراء</h2>
+            <ul id="cart-items" style="padding-right: 20px; margin: 0 0 10px;">
+                <li style="color: #775;">السلة فاضية</li>
+            </ul>
+            <strong>الإجمالي: <span id="total-price">0</span> جنيه</strong>
+        </div>
+    </div>
+
+    <a href="#" class="whatsapp-btn" id="whatsapp-link">إتمام الطلب عبر واتساب</a>
+
+    <script>
+        let cart = [];
+
+        function showCategory(categoryId) {
+            document.querySelectorAll('.section-content').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(categoryId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartList = document.getElementById('cart-items');
+            const totalPriceEl = document.getElementById('total-price');
+            const whatsappLink = document.getElementById('whatsapp-link');
+            
+            cartList.innerHTML = '';
+            if (cart.length === 0) {
+                cartList.innerHTML = '<li style="color: #775;">السلة فاضية</li>';
+                totalPriceEl.innerText = '0';
+                whatsappLink.href = '#';
+                return;
+            }
+
+            let total = 0;
+            let message = "مرحباً، أود طلب المنتجات التالية:%0A";
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                const li = document.createElement('li');
+                li.innerText = `${item.name} - ${item.price} جنيه`;
+                cartList.appendChild(li);
+                message += `- ${item.name} (${item.price} جنيه)%0A`;
+            });
+
+            totalPriceEl.innerText = total;
+            message += `%0Aالإجمالي الكلي: ${total} جنيه`;
+            whatsappLink.href = `https://wa.me/201000000000?text=${message}`;
+        }
+    </script>
+</body>
+</html>
