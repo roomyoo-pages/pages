@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>عيادة النور</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+body { background-color: #f7f5f0; color: #1a1a1a; padding-bottom: 80px; }
+header { background-color: #0f1b2d; color: #c9a227; padding: 20px; text-align: center; }
+header h1 { font-size: 24px; margin-bottom: 5px; }
+header p { font-size: 14px; color: #f7f5f0; }
+.container { padding: 15px; max-width: 600px; margin: auto; }
+.form-group { margin-bottom: 15px; }
+label { display: block; margin-bottom: 5px; font-weight: bold; color: #0f1b2d; }
+input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; background: #fff; }
+button { background-color: #c9a227; color: #0f1b2d; border: none; padding: 12px; width: 100%; font-weight: bold; border-radius: 5px; cursor: pointer; font-size: 16px; }
+button:hover { background-color: #b59122; }
+.appointments { margin-top: 25px; }
+.appointments h3 { margin-bottom: 10px; color: #0f1b2d; }
+.appointment-card { background: #fff; padding: 12px; margin-bottom: 10px; border-radius: 5px; border-right: 4px solid #c9a227; display: flex; justify-content: space-between; align-items: center; }
+.whatsapp-btn { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); background-color: #25d366; color: #fff; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>عيادة النور</h1>
+    <p>احضر ميعادك في الوقت المناسب</p>
+</header>
+
+<div class="container">
+    <div class="form-group">
+        <label>اسم المريض</label>
+        <input type="text" id="patientName" placeholder="اكتب اسمك هنا">
+    </div>
+    <div class="form-group">
+        <label>اليوم</label>
+        <select id="appointmentDay">
+            <option value="السبت">السبت</option>
+            <option value="الأحد">الأحد</option>
+            <option value="الإثنين">الإثنين</option>
+            <option value="الثلاثاء">الثلاثاء</option>
+            <option value="الأربعاء">الأربعاء</option>
+            <option value="الخميس">الخميس</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>الساعة</label>
+        <select id="appointmentTime">
+            <option value="05:00 م">05:00 م</option>
+            <option value="06:00 م">06:00 م</option>
+            <option value="07:00 م">07:00 م</option>
+            <option value="08:00 م">08:00 م</option>
+            <option value="09:00 م">09:00 م</option>
+        </select>
+    </div>
+    <button onclick="bookAppointment()">احجز الآن</button>
+
+    <div class="appointments">
+        <h3>المواعيد المحجوزة</h3>
+        <div id="appointmentsList"></div>
+    </div>
+</div>
+
+<a href="https://wa.me/" class="whatsapp-btn">تواصل عبر واتساب</a>
+
+<script>
+function getAppointments() {
+    return JSON.parse(localStorage.getItem('clinic_appointments')) || [];
+}
+
+function saveAppointments(appointments) {
+    localStorage.setItem('clinic_appointments', JSON.stringify(appointments));
+}
+
+function renderAppointments() {
+    const list = document.getElementById('appointmentsList');
+    const appointments = getAppointments();
+    list.innerHTML = '';
+    
+    if (appointments.length === 0) {
+        list.innerHTML = '<p style="color: #666; font-size: 14px;">مفيش مواعيد محجوزة لسه.</p>';
+        return;
+    }
+
+    appointments.forEach((app, index) => {
+        const card = document.createElement('div');
+        card.className = 'appointment-card';
+        card.innerHTML = `
+            <div>
+                <strong>${app.name}</strong>
+                <p style="font-size: 13px; color: #555; margin-top: 3px;">${app.day} - ${app.time}</p>
+            </div>
+            <button onclick="deleteAppointment(${index})" style="background: #ff4d4d; color: #fff; width: auto; padding: 5px 10px; font-size: 12px;">إلغاء</button>
+        `;
+        list.appendChild(card);
+    });
+}
+
+function bookAppointment() {
+    const name = document.getElementById('patientName').value.trim();
+    const day = document.getElementById('appointmentDay').value;
+    const time = document.getElementById('appointmentTime').value;
+
+    if (!name) {
+        alert('من فضلك اكتب اسم المريض');
+        return;
+    }
+
+    const appointments = getAppointments();
+    appointments.push({ name, day, time });
+    saveAppointments(appointments);
+    
+    document.getElementById('patientName').value = '';
+    renderAppointments();
+}
+
+function deleteAppointment(index) {
+    const appointments = getAppointments();
+    appointments.splice(index, 1);
+    saveAppointments(appointments);
+    renderAppointments();
+}
+
+window.onload = renderAppointments;
+</script>
+
+</body>
+</html>
