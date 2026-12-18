@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>لعبة الثعبان</title>
+    <style>
+        body { display: flex; flex-direction: column; align-items: center; background: #f7f5f0; font-family: sans-serif; }
+        canvas { border: 2px solid #0f1b2d; background: #fff; }
+        .score { font-size: 24px; color: #0f1b2d; margin: 10px; }
+    </style>
+</head>
+<body>
+    <div class="score">النتيجة: <span id="scoreVal">0</span></div>
+    <canvas id="game" width="400" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById("game");
+        const ctx = canvas.getContext("2d");
+        let score = 0;
+        let snake = [{x: 10, y: 10}];
+        let food = {x: 15, y: 15};
+        let dx = 1, dy = 0;
+
+        function draw() {
+            ctx.fillStyle = "#f7f5f0";
+            ctx.fillRect(0, 0, 400, 400);
+            ctx.fillStyle = "#c9a227";
+            snake.forEach(part => ctx.fillRect(part.x * 20, part.y * 20, 18, 18));
+            ctx.fillStyle = "#0f1b2d";
+            ctx.fillRect(food.x * 20, food.y * 20, 18, 18);
+            
+            let head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            if(head.x === food.x && head.y === food.y) {
+                score++;
+                document.getElementById("scoreVal").innerText = score;
+                food = {x: Math.floor(Math.random()*20), y: Math.floor(Math.random()*20)};
+            } else { snake.pop(); }
+            
+            if(head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20 || snake.find(s => s.x === head.x && s.y === head.y)) {
+                score = 0; snake = [{x: 10, y: 10}]; dx = 1; dy = 0;
+            } else { snake.unshift(head); }
+        }
+        document.addEventListener("keydown", e => {
+            if(e.key === "ArrowUp" && dy === 0) { dx = 0; dy = -1; }
+            if(e.key === "ArrowDown" && dy === 0) { dx = 0; dy = 1; }
+            if(e.key === "ArrowLeft" && dx === 0) { dx = -1; dy = 0; }
+            if(e.key === "ArrowRight" && dx === 0) { dx = 1; dy = 0; }
+        });
+        setInterval(draw, 150);
+    </script>
+</body>
+</html>
