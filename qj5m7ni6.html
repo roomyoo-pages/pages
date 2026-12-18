@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جرد الأدوات</title>
+    <style>
+        body { font-family: sans-serif; background: #f7f5f0; color: #1a1a1a; padding: 10px; }
+        h2 { color: #0f1b2d; text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; background: #fff; }
+        th, td { border: 1px solid #c9a227; padding: 8px; text-align: center; font-size: 14px; }
+        th { background: #0f1b2d; color: #c9a227; }
+        input[type="number"], input[type="text"] { width: 90%; padding: 5px; border: 1px solid #ccc; }
+        .actions { display: flex; gap: 10px; justify-content: center; margin-bottom: 50px; }
+        button { padding: 10px 20px; background: #0f1b2d; color: #c9a227; border: none; cursor: pointer; }
+        .whatsapp-btn { position: fixed; bottom: 10px; left: 10px; background: #25d366; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; }
+    </style>
+</head>
+<body>
+
+<h2>جرد واستلام الأدوات</h2>
+<table id="inventoryTable">
+    <thead>
+        <tr>
+            <th>الصنف</th>
+            <th>العدد</th>
+            <th>صح/غلط</th>
+            <th>المستلم</th>
+            <th>الاسم</th>
+            <th>استلم</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<div class="actions">
+    <button onclick="window.print()">طباعة</button>
+    <button onclick="resetData()">تصفير</button>
+</div>
+
+<a href="https://wa.me/" class="whatsapp-btn">واتساب</a>
+
+<script>
+    const items = [
+        "عمال شغال", "خلاط شغال", "تلاجة شغال", "فيلزر شغال", "شيشة", "شيشة صغيرة", "استند شيبسي", 
+        "كاس عصير", "صنيه صغيرة", "ترية", "كوباية صغيرة شاي", "طبق إندومي", "كرسي", "ترابيزة", 
+        "طقطوقة", "ترابيزة جهاز", "جركن ماء", "بستلة ماء", "طولة", "طفاية", "دراع شغال", 
+        "دراع بايظ", "شاشة", "جهاز", "كاميرات والشاشة", "شاشة بايظة"
+    ];
+    const counts = [3, 1, 2, 1, 12, 4, 1, 14, 4, 3, 20, 15, 5, 3, 3, 11, 3, 3, 1, 8, 37, 6, 11, 11, 1, 1];
+
+    const tbody = document.querySelector('#inventoryTable tbody');
+
+    items.forEach((item, i) => {
+        let row = `<tr>
+            <td>${item}</td>
+            <td>${counts[i]}</td>
+            <td><input type="checkbox" class="check" data-id="${i}"></td>
+            <td><input type="number" class="received" data-id="${i}"></td>
+            <td><input type="text" class="name" data-id="${i}"></td>
+            <td><input type="checkbox" class="received-check" data-id="${i}"></td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+
+    function saveData() {
+        const data = {
+            check: Array.from(document.querySelectorAll('.check')).map(i => i.checked),
+            received: Array.from(document.querySelectorAll('.received')).map(i => i.value),
+            name: Array.from(document.querySelectorAll('.name')).map(i => i.value),
+            receivedCheck: Array.from(document.querySelectorAll('.received-check')).map(i => i.checked)
+        };
+        localStorage.setItem('inventoryData', JSON.stringify(data));
+    }
+
+    function loadData() {
+        const data = JSON.parse(localStorage.getItem('inventoryData'));
+        if (!data) return;
+        document.querySelectorAll('.check').forEach((el, i) => el.checked = data.check[i]);
+        document.querySelectorAll('.received').forEach((el, i) => el.value = data.received[i]);
+        document.querySelectorAll('.name').forEach((el, i) => el.value = data.name[i]);
+        document.querySelectorAll('.received-check').forEach((el, i) => el.receivedCheck[i]);
+    }
+
+    function resetData() { localStorage.removeItem('inventoryData'); location.reload(); }
+    document.addEventListener('input', saveData);
+    loadData();
+</script>
+</body>
+</html>
