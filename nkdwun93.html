@@ -101,8 +101,10 @@ function durText(m){
   return (h ? h + " س " : "") + mm + " د";
 }
 function calc(dev){
+  if(dev.frozen) return dev.frozen;
   const m = mins(dev.start);
-  const timeCost = Math.ceil(m/60 * S.cfg.rate);
+  const rate = (dev.rate != null ? dev.rate : S.cfg.rate);
+  const timeCost = Math.ceil(m/60 * rate);
   const itemsCost = (dev.items||[]).reduce((a,i)=>a + i.price*i.qty, 0);
   return { m, timeCost, itemsCost, total: timeCost + itemsCost };
 }
@@ -195,7 +197,12 @@ function chg(i, idx, delta){
 
 function endDev(i){
   const dev = S.devices[i];
-  const c = calc(dev);
+  if(!dev.frozen){
+    const c = calc(dev);
+    dev.frozen = { m: c.m, timeCost: c.timeCost, itemsCost: c.itemsCost, total: c.total };
+    save();
+  }
+  const c = dev.frozen;
   openSheet(`<h2>حساب جهاز ${i}</h2>
     <div class="sum"><span>الوقت (${durText(c.m)})</span><b>${Math.round(c.timeCost)} ج</b></div>
     ${(dev.items||[]).map(x=>`<div class="sum"><span>${x.name} × ${x.qty}</span><b>${x.price*x.qty} ج</b></div>`).join("")}
@@ -207,7 +214,7 @@ function endDev(i){
 }
 function payDev(i){
   const dev = S.devices[i];
-  const c = calc(dev);
+  const c = dev.frozen || calc(dev);
   S.closed = S.closed || {};
   S.closed[i + "_" + Date.now()] = { total: c.total, at: Date.now() };
   delete S.devices[i];
