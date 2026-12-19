@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تغيير لون الخلفية</title>
+    <style>
+        body {
+            background-color: #f7f5f0;
+            color: #1a1a1a;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            transition: background-color 0.3s;
+        }
+        h1 {
+            color: #0f1b2d;
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #c9a227;
+            color: #0f1b2d;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>أهلاً</h1>
+    <button id="colorBtn">غير لون الخلفية</button>
+
+    <script>
+        const colors = ["#f7f5f0", "#0f1b2d", "#c9a227", "#1a1a1a"];
+        const btn = document.getElementById("colorBtn");
+        
+        btn.addEventListener("click", function() {
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            // لو الخلفية بقت غامقة نغير لون النص عشان يظهر
+            if (randomColor === "#0f1b2d" || randomColor === "#1a1a1a") {
+                document.body.style.color = "#f7f5f0";
+            } else {
+                document.body.style.color = "#1a1a1a";
+            }
+            document.body.style.backgroundColor = randomColor;
+        });
+    </script>
+
+</body>
+</html>
