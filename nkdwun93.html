@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة محل بلايستيشن</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Noto Naskh Arabic",sans-serif;background:#0f1b2d;color:#f7f5f0}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:#0b1524;border-bottom:2px solid #c9a227;position:sticky;top:0;z-index:5}
+h1{font-size:18px;margin:0;color:#c9a227}
+.today{font-size:13px;text-align:left}
+.today b{color:#c9a227;font-size:16px}
+.wrap{padding:12px;max-width:900px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:#16253c;border:1px solid #24374f;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.card.busy{border-color:#c9a227;background:#1b2c46}
+.card.done{border-color:#e05c5c;background:#2a1c22}
+.dev{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;background:#24374f;color:#9fb3c8}
+.badge.on{background:#c9a227;color:#0f1b2d}
+.badge.late{background:#e05c5c;color:#fff}
+.meta{font-size:12px;color:#9fb3c8;line-height:1.6}
+.meta b{color:#f7f5f0}
+.total{font-size:16px;font-weight:700;color:#c9a227}
+button{font-family:inherit;font-size:14px;border:0;border-radius:10px;padding:10px;min-height:44px;cursor:pointer}
+.btn{background:#24374f;color:#f7f5f0}
+.btn.gold{background:#c9a227;color:#0f1b2d;font-weight:700}
+.btn.red{background:#e05c5c;color:#fff;font-weight:700}
+.btn.sm{min-height:38px;padding:8px;font-size:13px}
+.row{display:flex;gap:6px}
+.row>*{flex:1}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.panel{background:#16253c;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px;max-height:90vh;overflow:auto}
+.panel h2{margin:0 0 12px;font-size:17px;color:#c9a227}
+label{display:block;font-size:13px;color:#9fb3c8;margin:10px 0 4px}
+input,select{width:100%;font-family:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid #2c405c;background:#0f1b2d;color:#f7f5f0}
+.item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #24374f}
+.item .nm{font-size:14px}
+.item .pr{color:#c9a227;font-size:13px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:38px;min-height:38px;padding:0;background:#24374f;color:#fff;font-size:18px;border-radius:8px}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+.sum{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-bottom:1px dashed #24374f}
+.sum.big{font-size:18px;font-weight:700;color:#c9a227;border:0;margin-top:8px}
+.muted{color:#9fb3c8;font-size:12px;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="shopName">بلايستيشن</h1>
+  <div class="today">إيراد اليوم<br><b id="todayTotal">0</b> ج</div>
+</header>
+<div class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn" onclick="openSettings()">الإعدادات والأسعار</button>
+    <button class="btn" onclick="closeDay()">إغلاق اليوم</button>
+  </div>
+  <p class="muted">الأسعار والبيانات محفوظة على الجهاز ده</p>
+</div>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+
+<script>
+const DEVICES = 11;
+const DEF = {
+  shop: "بلايستيشن",
+  rate: 20,
+  shisha: 30,
+  items: [
+    {name:"بيبسي", price:15},
+    {name:"شيشة", price:30},
+    {name:"مياه", price:10},
+    {name:"شيبسي", price:10},
+    {name:"قهوة", price:20}
+  ]
+};
+let S = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem("ps_state");
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { cfg: JSON.parse(JSON.stringify(DEF)), devices: {}, closed: {} };
+}
+function save(){ localStorage.setItem("ps_state", JSON.stringify(S)); }
+
+function fmtTime(ts){
+  const d = new Date(ts);
+  let h = d.getHours(), m = d.getMinutes();
+  const am = h < 12 ? "ص" : "م";
+  h = h % 12; if(h === 0) h = 12;
+  return h + ":" + String(m).padStart(2,"0") + " " + am;
+}
+function mins(ts){ return Math.max(0, Math.floor((Date.now() - ts)/60000)); }
+function durText(m){
+  const h = Math.floor(m/60), mm = m%60;
+  return (h ? h + " س " : "") + mm + " د";
+}
+function calc(dev){
+  const m = mins(dev.start);
+  const timeCost = Math.ceil(m/60 * S.cfg.rate);
+  const itemsCost = (dev.items||[]).reduce((a,i)=>a + i.price*i.qty, 0);
+  return { m, timeCost, itemsCost, total: timeCost + itemsCost };
+}
+
+function render(){
+  document.getElementById("shopName").textContent = S.cfg.shop;
+  let today = 0;
+  for(const k in (S.closed||{})) today += S.closed[k].total;
+  for(const k in S.devices) today += calc(S.devices[k]).total;
+  document.getElementById("todayTotal").textContent = Math.round(today);
+
+  const g = document.getElementById("grid");
+  g.innerHTML = "";
+  for(let i=1;i<=DEVICES;i++){
+    const d = S.devices[i];
+    const el = document.createElement("div");
+    el.className = "card" + (d ? (d.alert ? " done" : " busy") : "");
+    if(!d){
+      el.innerHTML = `<div class="dev"><span>جهاز ${i}</span><span class="badge">فاضي</span></div>
+        <button class="btn gold" onclick="startDev(${i})">ابدأ وقت</button>`;
+    } else {
+      const c = calc(d);
+      el.innerHTML = `<div class="dev"><span>جهاز ${i}</span><span class="badge ${d.alert?'late':'on'}">${d.alert?'الوقت خلص':'شغال'}</span></div>
+        <div class="meta">دخل: <b>${fmtTime(d.start)}</b><br>المدة: <b>${durText(c.m)}</b><br>${d.name?('الاسم: <b>'+d.name+'</b><br>'):''}${(d.items&&d.items.length)?('طلبات: <b>'+d.items.map(x=>x.name+'×'+x.qty).join(' + ')+'</b>'):'مفيش طلبات'}</div>
+        <div class="total">${Math.round(c.total)} ج</div>
+        <div class="row">
+          <button class="btn sm" onclick="addItems(${i})">طلبات</button>
+          <button class="btn sm" onclick="callDev(${i})">نادي</button>
+        </div>
+        <button class="btn red sm" onclick="endDev(${i})">إنهاء وحساب</button>`;
+    }
+    g.appendChild(el);
+  }
+}
+
+function openSheet(html){ document.getElementById("panel").innerHTML = html; document.getElementById("sheet").classList.add("open"); }
+function closeSheet(){ document.getElementById("sheet").classList.remove("open"); }
+
+function startDev(i){
+  const now = new Date();
+  const t = String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0");
+  openSheet(`<h2>بدء وقت — جهاز ${i}</h2>
+    <label>اسم الزبون (اختياري)</label><input id="nm" placeholder="اسم الزبون">
+    <label>وقت الدخول</label><input id="tm" type="time" value="${t}">
+    <label>سعر الساعة (ج)</label><input id="rt" type="number" inputmode="numeric" value="${S.cfg.rate}">
+    <div class="row" style="margin-top:16px">
+      <button class="btn" onclick="closeSheet()">إلغاء</button>
+      <button class="btn gold" onclick="doStart(${i})">ابدأ</button>
+    </div>`);
+}
+function doStart(i){
+  const nm = document.getElementById("nm").value.trim();
+  const tm = document.getElementById("tm").value || "00:00";
+  const rt = Number(document.getElementById("rt").value) || S.cfg.rate;
+  const [h,m] = tm.split(":").map(Number);
+  const d = new Date(); d.setHours(h, m, 0, 0);
+  if(d.getTime() > Date.now()) d.setDate(d.getDate() - 1);
+  S.devices[i] = { start: d.getTime(), name: nm, items: [], rate: rt, alert: false };
+  save(); closeSheet(); render();
+}
+
+function addItems(i){
+  const dev = S.devices[i];
+  openSheet(`<h2>طلبات — جهاز ${i}</h2><div id="list"></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" onclick="closeSheet()">تم</button>
+      <button class="btn gold" onclick="endDev(${i})">إنهاء وحساب</button>
+    </div>`);
+  drawItems(i);
+}
+function drawItems(i){
+  const dev = S.devices[i];
+  const box = document.getElementById("list");
+  box.innerHTML = S.cfg.items.map((it,idx)=>{
+    const cur = (dev.items||[]).find(x=>x.name===it.name);
+    const q = cur ? cur.qty : 0;
+    return `<div class="item"><div><div class="nm">${it.name}</div><div class="pr">${it.price} ج</div></div>
+      <div class="qty"><button onclick="chg(${i},${idx},-1)">−</button><span>${q}</span><button onclick="chg(${i},${idx},1)">+</button></div></div>`;
+  }).join("");
+}
+function chg(i, idx, delta){
+  const dev = S.devices[i];
+  const it = S.cfg.items[idx];
+  dev.items = dev.items || [];
+  const cur = dev.items.find(x=>x.name===it.name);
+  if(cur){ cur.qty += delta; if(cur.qty <= 0) dev.items = dev.items.filter(x=>x!==cur); }
+  else if(delta > 0) dev.items.push({name: it.name, price: it.price, qty: 1});
+  save(); drawItems(i); render();
+}
+
+function endDev(i){
+  const dev = S.devices[i];
+  const c = calc(dev);
+  openSheet(`<h2>حساب جهاز ${i}</h2>
+    <div class="sum"><span>الوقت (${durText(c.m)})</span><b>${Math.round(c.timeCost)} ج</b></div>
+    ${(dev.items||[]).map(x=>`<div class="sum"><span>${x.name} × ${x.qty}</span><b>${x.price*x.qty} ج</b></div>`).join("")}
+    <div class="sum big"><span>الإجمالي</span><span>${Math.round(c.total)} ج</span></div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" onclick="closeSheet()">رجوع</button>
+      <button class="btn gold" onclick="payDev(${i})">تم الدفع</button>
+    </div>`);
+}
+function payDev(i){
+  const dev = S.devices[i];
+  const c = calc(dev);
+  S.closed = S.closed || {};
+  S.closed[i + "_" + Date.now()] = { total: c.total, at: Date.now() };
+  delete S.devices[i];
+  save(); closeSheet(); render();
+}
+
+function callDev(i){
+  const msg = "الجهاز رقم " + i + " الوقت خلص";
+  try{
+    const u = new SpeechSynthesisUtterance(msg);
+    u.lang = "ar-EG"; u.rate = 0.95;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  }catch(e){ alert(msg); }
+}
+
+function openSettings(){
+  openSheet(`<h2>الإعدادات والأسعار</h2>
+    <label>اسم المحل</label><input id="sh" value="${S.cfg.shop}">
+    <label>سعر الساعة (ج)</label><input id="rt" type="number" inputmode="numeric" value="${S.cfg.rate}">
+    <div style="margin-top:14px"><b>الأصناف</b></div>
+    <div id="items"></div>
+    <div class="row" style="margin-top:10px">
+      <input id="nn" placeholder="اسم صنف جديد">
+      <input id="pp" type="number" inputmode="numeric" placeholder="السعر">
+    </div>
+    <button class="btn sm" style="margin-top:8px" onclick="addItem()">إضافة صنف</button>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" onclick="closeSheet()">إلغاء</button>
+      <button class="btn gold" onclick="saveSettings()">حفظ</button>
+    </div>`);
+  drawCfgItems();
+}
+function drawCfgItems(){
+  document.getElementById("items").innerHTML = S.cfg.items.map((it,idx)=>
+    `<div class="item"><div class="nm">${it.name}</div>
+     <div class="qty"><span class="pr">${it.price} ج</span><button onclick="delItem(${idx})">×</button></div></div>`).join("");
+}
+function delItem(idx){ S.cfg.items.splice(idx,1); save(); drawCfgItems(); }
+function addItem(){
+  const n = document.getElementById("nn").value.trim();
+  const p = Number(document.getElementById("pp").value);
+  if(!n || !p) return;
+  S.cfg.items.push({name:n, price:p});
+  save(); drawCfgItems();
+  document.getElementById("nn").value = ""; document.getElementById("pp").value = "";
+}
+function saveSettings(){
+  S.cfg.shop = document.getElementById("sh").value.trim() || "بلايستيشن";
+  S.cfg.rate = Number(document.getElementById("rt").value) || 20;
+  save(); closeSheet(); render();
+}
+
+function closeDay(){
+  let sum = 0, n = 0;
+  for(const k in (S.closed||{})){ sum += S.closed[k].total; n++; }
+  openSheet(`<h2>إغلاق اليوم</h2>
+    <div class="sum"><span>عدد الفواتير</span><b>${n}</b></div>
+    <div class="sum big"><span>الإجمالي</span><span>${Math.round(sum)} ج</span></div>
+    <p class="muted">لو ضغطت تصفير، الإيراد يبدأ من الصفر بكرة.</p>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" onclick="closeSheet()">رجوع</button>
+      <button class="btn red" onclick="resetDay()">تصفير اليوم</button>
+    </div>`);
+}
+function resetDay(){ S.closed = {}; save(); closeSheet(); render(); }
+
+document.getElementById("sheet").addEventListener("click", e=>{ if(e.target.id === "sheet") closeSheet(); });
+
+// تحديث المدة كل 30 ثانية + تنبيه لما تعدي 60 دقيقة
+setInterval(()=>{
+  for(const k in S.devices){
+    const d = S.devices[k];
+    if(mins(d.start) >= 60 && !d.alert){ d.alert = true; save(); }
+  }
+  render();
+}, 30000);
+render();
+</script>
+</body>
+</html>
