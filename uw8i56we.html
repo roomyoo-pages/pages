@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة تجميع النجوم</title>
+    <style>
+        body { margin: 0; background: #f7f5f0; font-family: sans-serif; text-align: center; overflow: hidden; }
+        #gameCanvas { background: #0f1b2d; display: block; margin: 20px auto; border: 2px solid #c9a227; }
+        .ui { color: #1a1a1a; font-size: 20px; margin: 10px; }
+    </style>
+</head>
+<body>
+    <div class="ui">النتيجة: <span id="score">0</span></div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        canvas.width = 320; canvas.height = 400;
+        let score = 0, player = {x: 150, y: 350, size: 30}, star = {x: 150, y: 50, size: 20};
+        canvas.addEventListener('touchmove', (e) => {
+            player.x = e.touches[0].clientX - canvas.offsetLeft - 15;
+        });
+        function update() {
+            star.y += 3;
+            if (star.y > 400) { star.y = 0; star.x = Math.random() * 280; }
+            if (Math.abs(player.x - star.x) < 30 && Math.abs(player.y - star.y) < 30) {
+                score++; scoreEl.innerText = score; star.y = 0; star.x = Math.random() * 280;
+            }
+            ctx.clearRect(0, 0, 320, 400);
+            ctx.fillStyle = '#c9a227'; ctx.fillRect(player.x, player.y, player.size, player.size);
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(star.x, star.y, star.size/2, 0, Math.PI*2); ctx.fill();
+            requestAnimationFrame(update);
+        }
+        update();
+    </script>
+</body>
+</html>
