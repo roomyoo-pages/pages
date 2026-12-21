@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دار المراسم — منيو رمضان</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,"Noto Naskh Arabic",sans-serif;background:#f7f5f0;color:#0f1b2d;padding-bottom:92px}
+header{background:#0f1b2d;color:#f7f5f0;padding:18px 14px 14px;text-align:center;border-bottom:3px solid #c9a227}
+header h1{margin:0;font-size:22px;color:#c9a227}
+header p{margin:6px 0 0;font-size:13px;color:#cfd8e3}
+.badge{display:inline-block;margin-top:8px;background:#c9a227;color:#0f1b2d;font-weight:700;font-size:12px;padding:4px 12px;border-radius:20px}
+.call{display:inline-block;margin-top:10px;color:#f7f5f0;text-decoration:none;border:1px solid #c9a227;border-radius:10px;padding:8px 14px;font-size:14px}
+.tabs{position:sticky;top:0;z-index:6;display:flex;gap:8px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid #e3ded4;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;border:1px solid #d9d2c4;background:#fff;color:#0f1b2d;border-radius:20px;padding:8px 14px;font-size:13px;font-family:inherit}
+.tab.on{background:#0f1b2d;color:#fff;border-color:#0f1b2d;font-weight:700}
+.wrap{max-width:760px;margin:auto;padding:12px}
+.sec{display:none}
+.sec.on{display:block}
+.sec h2{font-size:16px;color:#0f1b2d;margin:14px 4px 8px;border-right:4px solid #c9a227;padding-right:8px}
+.item{display:flex;justify-content:space-between;gap:10px;background:#fff;border:1px solid #e6e0d4;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.item .t{font-size:15px;font-weight:700}
+.item .d{font-size:12px;color:#6b7280;margin-top:3px;line-height:1.5}
+.item .p{color:#0f1b2d;font-weight:700;font-size:14px;white-space:nowrap}
+.qty{display:flex;align-items:center;gap:8px;margin-top:8px}
+.qty button{width:40px;height:40px;border-radius:10px;border:0;background:#0f1b2d;color:#fff;font-size:19px;font-family:inherit}
+.qty span{min-width:26px;text-align:center;font-weight:700}
+.bar{position:fixed;bottom:0;right:0;left:0;background:#0f1b2d;color:#f7f5f0;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:3px solid #c9a227;z-index:9}
+.bar .tot{font-size:13px;color:#cfd8e3}
+.bar .tot b{display:block;font-size:20px;color:#c9a227}
+.bar button{background:#c9a227;color:#0f1b2d;border:0;border-radius:12px;padding:14px 22px;font-size:16px;font-weight:700;font-family:inherit}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.open{display:flex}
+.panel{background:#f7f5f0;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+.panel h3{margin:0 0 12px;font-size:17px}
+label{display:block;font-size:13px;color:#4b5563;margin:12px 0 5px}
+input,textarea{width:100%;font-family:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid #d9d2c4;background:#fff;color:#0f1b2d}
+textarea{min-height:64px}
+.warn{background:#fdecea;border:2px solid #e11d1d;color:#b00020;font-weight:700;text-align:center;padding:14px;border-radius:12px;margin:16px 0;font-size:15px;line-height:1.7}
+.pay{background:#fff;border:1px solid #e6e0d4;border-radius:12px;padding:12px;margin-top:12px}
+.pay .num{font-size:19px;font-weight:700;letter-spacing:1px;direction:ltr;text-align:center;margin:6px 0}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;font-family:inherit;margin-top:10px}
+.btn.gold{background:#c9a227;color:#0f1b2d}
+.btn.dark{background:#0f1b2d;color:#fff}
+.btn.wa{background:#25d366;color:#04310f}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.sum{display:flex;justify-content:space-between;font-size:14px;padding:7px 0;border-bottom:1px dashed #ddd6c7}
+.sum.big{font-size:17px;font-weight:700;color:#0f1b2d;border:0}
+.note{font-size:12px;color:#6b7280;text-align:center;margin-top:8px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <h1>دار المراسم لضباط الشرطة</h1>
+  <p>منيو رمضان — أوردر أونلاين</p>
+  <span class="badge">مفتوح ٢٤ ساعة</span><br>
+  <a class="call" href="https://wa.me/201281989738">واتساب المطعم: 01281989738</a>
+</header>
+
+<div class="tabs" id="tabs"></div>
+<div class="wrap" id="menu"></div>
+
+<div class="bar">
+  <div class="tot">إجمالي الأوردر<b id="total">0</b>ج</div>
+  <button onclick="openOrder()">انتهيت</button>
+</div>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+
+<script>
+const MENU = [{"name": "الوجبات", "items": [{"sec": "الوجبات", "name": "ريتش ميكس جريل", "price": "485", "desc": "2 قطعة كباب - 2 قطعة كفتة مشوي - ريشة بتلو - شريحة كبدة - 2 قطعة سجق مشوي. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "اسبيشيال مكس جريل", "price": "440", "desc": "2 قطعة كباب - 2 قطعة كفتة مشوي - 2 قطعة شيش طاووق - ريشة بتلو. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "سوبر مكس جريل", "price": "460", "desc": "2 قطعة كباب - 2 قطعة كفتة مشوي - فرد حمام محشي. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "ريش و كفتة", "price": "470", "desc": "2 قطعة ريشة بتلو - 3 قطع كفتة مشوي. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "كلاسيك مكس جريل", "price": "310", "desc": "2 قطعة كباب - 2 قطعة كفتة مشوي - 2 قطعة شيش طاووق. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "مكس لحوم", "price": "350", "desc": "2 قطعة كباب - 2 قطعة كفتة مشوي - قطعة استيك. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "بيف فيليه", "price": "400", "desc": "4 قطع من شرائح اللحم البتلو. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "مكس كفتة", "price": "195", "desc": "3 قطع كفتة لحم + 2 قطعة كفتة دجاج. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "شيش و كفتة", "price": "225", "desc": "3 قطع شيش طاووق + 2 قطعة كفتة مشوي. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "مكس دجاج", "price": "250", "desc": "2 قطعة شيش طاووق + صدر مشوي + ربع دجاجة مخلية مشوية. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "كباب و كفتة", "price": "295", "desc": "3 قطع كفتة مشوي + 2 قطعة كباب بتلو. ويقدم معها: شوربة لسان عصفور - ارز خلطة - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "فتة موزة ضاني", "price": "450", "desc": "450 جرام من لحم الموزة الضاني بالعظم، مع الأرز الأبيض والخبز المحمص مع صوص الطماطم بالخل والثوم. ويقدم معها: شوربة لسان عصفور - ارز أبيض - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}, {"sec": "الوجبات", "name": "فتة موزة بتلو", "price": "375", "desc": "5 قطع من لحم الموزة البتلو، مع الأرز الأبيض والخبز المحمص مع صوص الطماطم بالخل والثوم. ويقدم معها: شوربة لسان عصفور - ارز أبيض - خضار سوتيه - سلطة من اختيارك - خبز - عصير رمضاني من اختيارك - مياه معدنية"}]}, {"name": "الأطباق الرئيسية", "items": [{"sec": "الأطباق الرئيسية", "name": "سمان مشوي", "price": "100", "desc": "فرد سمان مشوي متبل بالأعشاب، يقدم مع بطاطس ويجهز بالزعتر والخضار السوتيه"}, {"sec": "الأطباق الرئيسية", "name": "كفتة دجاج", "price": "115", "desc": "200 جرام من كفتة الدجاج المشوية على الفحم، تقدم مع بطاطس"}, {"sec": "الأطباق الرئيسية", "name": "شيش طاووق", "price": "125", "desc": "200 جرام من قطع الدجاج المتبلة، تقدم مع بطاطس"}, {"sec": "الأطباق الرئيسية", "name": "صدور دجاج مشوي", "price": "130", "desc": "200 جرام من صدور الدجاج المتبلة، تقدم مع بطاطس"}, {"sec": "الأطباق الرئيسية", "name": "كفتة مشوية", "price": "135", "desc": "200 جرام من الكفتة المشوية على الفحم، تقدم مع بطاطس"}, {"sec": "الأطباق الرئيسية", "name": "دجاج مشوي", "price": "140", "desc": "نصف دجاجة مخلية متبلة مشوية على الفحم، تقدم مع بطاطس"}, {"sec": "الأطباق الرئيسية", "name": "حمام محشي", "price": "180", "desc": "فرد حمام محشي بالأرز او الفريك، يقدم مع بطاطس"}, {"sec": "الأطباق الرئيسية", "name": "استيك مشوي", "price": "225", "desc": "200 جرام من الانتركوت البقري المشوي، يقدم مع بطاطس"}, {"sec": "الأطباق الرئيسية", "name": "بط محمر", "price": "295", "desc": "نصف بطة محمرة بالزبدة، تقدم مع محاشي مشكلة"}]}, {"name": "الصواني", "items": [{"sec": "الصواني", "name": "صينية رقاق باللحمة", "price": "195", "desc": "رقاق مصري محشو باللحم المفروم والبصل والتوابل والسمن البلدي"}, {"sec": "الصواني", "name": "صينية محاشي مشكلة", "price": "350", "desc": "نصف ك محشي ورق عنب + نصف ك محاشي مشكلة + نصف ك ممبار + 4 قطع سمبوسك جبن + 4 قطع سمبوسك لحم + 4 قطع كبيبة"}, {"sec": "الصواني", "name": "صينية فتة باللحمة المحمرة", "price": "980", "desc": "تكفي 4 أفراد. كيلو لحم موزة محمر، يقدم مع الأرز الأبيض والخبز المحمص مع صوص الطماطم بالخل والثوم. ويقدم معها 4 شوربة لسان + 4 مخلل + 4 سلطة خضراء + 4 عصير رمضاني + 4 مياه معدنية"}, {"sec": "الصواني", "name": "صينية الأصدقاء", "price": "1490", "desc": "تكفي 4 أفراد. فرخة مشوية - نصف كيلو كفتة - نصف كيلو سجق - ربع كيلو ممبار - كيلو ارز خلطة - ربع كيلو سمبوسك - ربع كيلو ورق عنب. ويقدم معها 4 شوربة لسان + 4 سلطة طحينة + 4 عصير رمضاني + 4 مياه معدنية + 8 قطع خبز"}, {"sec": "الصواني", "name": "صينية العائلة", "price": "2200", "desc": "تكفي 6 أفراد. نصف ك شيش طاووق - نصف ك كباب بتلو - نصف ك كفتة - نصف ك سجق - نصف ك ممبار - نصف ك ورق عنب - ربع ك سمبوسك لحمة - ربع ك سمبوسك جبنة - كيلو ارز خلطة. ويقدم معها 6 شوربة لسان + 6 سلطة طحينة + 6 عصير رمضاني + 6 مياه معدنية + 12 قطعة خبز"}, {"sec": "الصواني", "name": "صينية الدار", "price": "3700", "desc": "تكفي 8 أفراد. بطة محمرة - فرخة مشوية - كيلو كفتة - ربع ك كباب بتلو - نصف ك سجق - نصف ك شيش طاووق - صينية رقاق - نصف ك ورق عنب - ربع ك سمبوسك لحمة - ربع ك سمبوسك جبنة - كيلو ارز خلطة. ويقدم معها 8 شوربة لسان + 8 سلطة طحينة + 8 عصير رمضاني + 8 مياه معدنية + 16 قطعة خبز"}]}, {"name": "الطواجن", "items": [{"sec": "الطواجن", "name": "تورلي", "price": "35", "desc": ""}, {"sec": "الطواجن", "name": "ملوخية", "price": "35", "desc": ""}, {"sec": "الطواجن", "name": "بامية", "price": "40", "desc": ""}, {"sec": "الطواجن", "name": "مسقعة باللحمة المفرومة", "price": "70", "desc": ""}, {"sec": "الطواجن", "name": "مكرونة فرن", "price": "80", "desc": ""}, {"sec": "الطواجن", "name": "فريك باللحمة", "price": "195", "desc": ""}, {"sec": "الطواجن", "name": "بامية باللحمة", "price": "225", "desc": ""}, {"sec": "الطواجن", "name": "ورق عنب بالكوارع", "price": "280", "desc": ""}]}, {"name": "الشوربة", "items": [{"sec": "الشوربة", "name": "لسان عصفور", "price": "20", "desc": ""}, {"sec": "الشوربة", "name": "شعرية بالخضروات", "price": "30", "desc": ""}, {"sec": "الشوربة", "name": "كريمة الدجاج", "price": "50", "desc": ""}, {"sec": "الشوربة", "name": "كوارع مخلية", "price": "135", "desc": ""}]}, {"name": "المقبلات", "items": [{"sec": "المقبلات", "name": "بوم فريت", "price": "35", "desc": ""}, {"sec": "المقبلات", "name": "سمبوسك جبنة", "price": "40", "desc": ""}, {"sec": "المقبلات", "name": "سمبوسك لحمة", "price": "42", "desc": ""}, {"sec": "المقبلات", "name": "كبيبة شامي", "price": "45", "desc": ""}, {"sec": "المقبلات", "name": "ورق عنب", "price": "50", "desc": ""}, {"sec": "المقبلات", "name": "ممبار", "price": "85", "desc": ""}, {"sec": "المقبلات", "name": "مقبلات مشكلة", "price": "115", "desc": "2 سمبوسك جبنة + 2 سمبوسك لحمة + محاشي مشكلة + ممبار"}]}, {"name": "السلطات", "items": [{"sec": "السلطات", "name": "مخللات مصري", "price": "25", "desc": ""}, {"sec": "السلطات", "name": "سلطة خضراء", "price": "25", "desc": ""}, {"sec": "السلطات", "name": "طحينة", "price": "25", "desc": ""}, {"sec": "السلطات", "name": "بابا غنوج", "price": "25", "desc": ""}, {"sec": "السلطات", "name": "طماطم متبلة", "price": "27", "desc": ""}, {"sec": "السلطات", "name": "بنجر", "price": "27", "desc": ""}, {"sec": "السلطات", "name": "باذنجان متبل", "price": "28", "desc": ""}, {"sec": "السلطات", "name": "زبادي بالخيار و النعناع", "price": "30", "desc": ""}]}, {"name": "أطباق جانبية", "items": [{"sec": "أطباق جانبية", "name": "أرز أبيض", "price": "30", "desc": ""}, {"sec": "أطباق جانبية", "name": "بنا ريد صوص", "price": "35", "desc": ""}, {"sec": "أطباق جانبية", "name": "ارز خلطة", "price": "40", "desc": ""}, {"sec": "أطباق جانبية", "name": "فتة بالخل والثوم", "price": "45", "desc": ""}, {"sec": "أطباق جانبية", "name": "أرز بسمتي", "price": "50", "desc": ""}, {"sec": "أطباق جانبية", "name": "اسباجتي بولونيز", "price": "75", "desc": ""}]}, {"name": "إضافات رمضانية", "items": [{"sec": "إضافات رمضانية", "name": "إضافات رمضانية للوجبة", "price": "95", "desc": "أرز خلطة أو أبيض + شوربة لسان عصفور + 2 خبز + مياه معدنية + سلطة (خضراء أو طحينة أو بابا غنوج أو مخلل) + عصير رمضاني (تمر أو كركدية أو خروب أو دوم)"}]}, {"name": "مشروبات باردة", "items": [{"sec": "مشروبات باردة", "name": "مياه معدنية", "price": "8", "desc": ""}, {"sec": "مشروبات باردة", "name": "كانز (بيبسي - ميراندا - سفن)", "price": "19", "desc": ""}, {"sec": "مشروبات باردة", "name": "كانز v-cola", "price": "19", "desc": ""}, {"sec": "مشروبات باردة", "name": "كانز دايت", "price": "20", "desc": ""}, {"sec": "مشروبات باردة", "name": "شويبس - فيروز - بيريل", "price": "20", "desc": ""}, {"sec": "مشروبات باردة", "name": "مياه فوارة", "price": "20", "desc": ""}]}, {"name": "عصائر رمضانية", "items": [{"sec": "عصائر رمضانية", "name": "تمر هندي", "price": "25", "desc": ""}, {"sec": "عصائر رمضانية", "name": "خروب", "price": "25", "desc": ""}, {"sec": "عصائر رمضانية", "name": "دوم", "price": "25", "desc": ""}, {"sec": "عصائر رمضانية", "name": "كركدية", "price": "25", "desc": ""}, {"sec": "عصائر رمضانية", "name": "سوبيا", "price": "35", "desc": ""}, {"sec": "عصائر رمضانية", "name": "قمر الدين", "price": "40", "desc": ""}]}, {"name": "وجبات الأطفال", "items": [{"sec": "وجبات الأطفال", "name": "كفتة", "price": "95", "desc": "2 قطعة. تقدم مع اسباجتي و بوم فريت"}, {"sec": "وجبات الأطفال", "name": "دجاج بانيه", "price": "95", "desc": "1 قطعة. تقدم مع اسباجتي و بوم فريت"}]}, {"name": "الحلو", "items": [{"sec": "الحلو", "name": "ارز باللبن", "price": "30", "desc": ""}, {"sec": "الحلو", "name": "كريم كراميل", "price": "40", "desc": ""}, {"sec": "الحلو", "name": "كنافة مانجو / نوتيلا / لوتس", "price": "50", "desc": ""}, {"sec": "الحلو", "name": "ام علي", "price": "50", "desc": ""}, {"sec": "الحلو", "name": "طبق حلو شرقي مشكل", "price": "50", "desc": "5 قطع"}, {"sec": "الحلو", "name": "طبق بلج الشام ساده", "price": "180", "desc": "1 كيلو"}, {"sec": "الحلو", "name": "طبق زلابيا", "price": "180", "desc": "5 قطع"}, {"sec": "الحلو", "name": "صينية بسبوسة ساده", "price": "195", "desc": ""}, {"sec": "الحلو", "name": "صينية كنافة سادة", "price": "195", "desc": ""}, {"sec": "الحلو", "name": "طبق قطايف بالمكسرات", "price": "225", "desc": "1 كيلو"}, {"sec": "الحلو", "name": "صينية كنافة كريمة اناناس", "price": "250", "desc": ""}, {"sec": "الحلو", "name": "صينية بسبوسة مكسرات", "price": "270", "desc": ""}, {"sec": "الحلو", "name": "صينية كنافة مكسرات", "price": "270", "desc": ""}, {"sec": "الحلو", "name": "صينية كنافة مانجو", "price": "300", "desc": ""}, {"sec": "الحلو", "name": "طبق شرقي مشكل ساده", "price": "300", "desc": "1 كيلو"}, {"sec": "الحلو", "name": "طبق شرقي مشكل مكسرات", "price": "400", "desc": "1 كيلو"}]}];
+const cart = {};
+let cur = 0;
+
+function money(n){ return Math.round(n); }
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = MENU.map((s,i)=>
+    `<button class="tab${i===cur?' on':''}" onclick="pick(${i})">${s.name}</button>`).join("");
+}
+function renderMenu(){
+  document.getElementById("menu").innerHTML = MENU.map((s,i)=>{
+    const items = s.items.map((it,idx)=>{
+      const key = s.name + "|" + it.name;
+      const q = cart[key] ? cart[key].qty : 0;
+      return `<div class="item"><div><div class="t">${it.name}</div>${it.desc?`<div class="d">${it.desc}</div>`:""}
+        <div class="qty"><button onclick="chg('${key.replace(/'/g,"\\'")}',-1)">−</button><span>${q}</span><button onclick="chg('${key.replace(/'/g,"\\'")}',1)">+</button></div></div>
+        <div class="p">${it.price} ج</div></div>`;
+    }).join("");
+    return `<div class="sec${i===cur?' on':''}" id="sec${i}"><h2>${s.name}</h2>${items}</div>`;
+  }).join("");
+}
+function pick(i){
+  cur = i; renderTabs();
+  document.querySelectorAll(".sec").forEach((el,idx)=>el.classList.toggle("on", idx===i));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function findItem(key){
+  for(const s of MENU){ for(const it of s.items){ if((s.name+"|"+it.name)===key) return {sec:s.name,it}; } }
+  return null;
+}
+function chg(key,d){
+  const f = findItem(key); if(!f) return;
+  const c = cart[key] || {name:f.it.name, price:Number(f.it.price), qty:0, sec:f.sec};
+  c.qty += d;
+  if(c.qty <= 0) delete cart[key]; else cart[key] = c;
+  renderMenu(); updateTotal();
+}
+function total(){ return Object.values(cart).reduce((a,c)=>a + c.price*c.qty, 0); }
+function updateTotal(){ document.getElementById("total").textContent = money(total()); }
+
+function openOrder(){
+  if(!Object.keys(cart).length){ alert("اختار أصناف الأول"); return; }
+  const rows = Object.values(cart).map(c=>`<div class="sum"><span>${c.name} × ${c.qty}</span><b>${money(c.price*c.qty)} ج</b></div>`).join("");
+  document.getElementById("panel").innerHTML = `
+    <h3>تأكيد الأوردر</h3>
+    ${rows}
+    <div class="sum big"><span>الإجمالي</span><span>${money(total())} ج</span></div>
+    <label>الاسم (اختياري)</label><input id="nm" placeholder="اسمك">
+    <label>الموبايل (اختياري)</label><input id="ph" inputmode="tel" placeholder="01xxxxxxxxx">
+    <label>ملاحظات (اختياري)</label><textarea id="nt" placeholder="أي تفاصيل تحب تضيفها"></textarea>
+    <label>دافع كام؟</label><input id="paid" inputmode="numeric" oninput="calcRest()" placeholder="المبلغ اللي هتدفعه">
+    <div class="sum"><span>الباقي</span><b id="rest">—</b></div>
+
+    <div class="pay">
+      <div style="text-align:center;font-size:13px;color:#4b5563">الدفع بإنستا باي</div>
+      <div class="num" id="ip">321546788485788</div>
+      <button class="btn dark" onclick="copyIP()">نسخ رقم إنستا باي</button>
+      <label>ارفع صورة التحويل</label>
+      <input type="file" id="rc" accept="image/*">
+      <p class="note">مهم: ارفع صورة التحويل هنا، وابعت نفس الصورة على واتساب المطعم لتأكيد الحجز.</p>
+    </div>
+
+    <div class="warn">⚠️ تنبيه مهم: بعد إرسال الأوردر مش هينفع تعدّله. لو عايز أي حاجة تانية، اعمل أوردر جديد.</div>
+
+    <button class="btn wa" onclick="sendWA()">إرسال الأوردر على واتساب</button>
+    <button class="btn" style="background:#e5e7eb;color:#0f1b2d" onclick="closeSheet()">رجوع للمنيو</button>
+  `;
+  document.getElementById("sheet").classList.add("open");
+}
+function closeSheet(){ document.getElementById("sheet").classList.remove("open"); }
+function calcRest(){
+  const paid = Number(document.getElementById("paid").value);
+  const rest = document.getElementById("rest");
+  if(!paid){ rest.textContent = "—"; return; }
+  const r = paid - total();
+  rest.textContent = r >= 0 ? money(r) + " ج" : "ناقص " + money(-r) + " ج";
+}
+function copyIP(){
+  const t = "321546788485788";
+  navigator.clipboard && navigator.clipboard.writeText(t).then(()=>alert("تم نسخ الرقم"),()=>alert(t));
+}
+function sendWA(){
+  const nm = document.getElementById("nm").value.trim();
+  const ph = document.getElementById("ph").value.trim();
+  const nt = document.getElementById("nt").value.trim();
+  const paid = document.getElementById("paid").value.trim();
+  const lines = Object.values(cart).map(c=>"• " + c.name + " × " + c.qty + " = " + money(c.price*c.qty) + " ج");
+  let msg = "أوردر جديد من منيو رمضان\n\n" + lines.join("\n") + "\n\nالإجمالي: " + money(total()) + " ج";
+  if(paid) msg += "\nدافع: " + paid + " ج";
+  if(nm) msg += "\nالاسم: " + nm;
+  if(ph) msg += "\nالموبايل: " + ph;
+  if(nt) msg += "\nملاحظات: " + nt;
+  msg += "\n\n(الأوردر مش بيتعدل بعد الإرسال)";
+  window.open("https://wa.me/201281989738?text=" + encodeURIComponent(msg), "_blank");
+}
+document.getElementById("sheet").addEventListener("click", e=>{ if(e.target.id==="sheet") closeSheet(); });
+renderTabs(); renderMenu(); updateTotal();
+</script>
+</body>
+</html>
