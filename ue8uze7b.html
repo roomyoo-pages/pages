@@ -129,14 +129,14 @@ function openOrder(){
       <div style="text-align:center;font-size:13px;color:#4b5563">الدفع بإنستا باي</div>
       <div class="num" id="ip">321546788485788</div>
       <button class="btn dark" onclick="copyIP()">نسخ رقم إنستا باي</button>
-      <label>ارفع صورة التحويل</label>
-      <input type="file" id="rc" accept="image/*">
-      <p class="note">مهم: ارفع صورة التحويل هنا، وابعت نفس الصورة على واتساب المطعم لتأكيد الحجز.</p>
+      <p class="note" style="background:#fff7e6;border:1px solid #f0d9a8;border-radius:10px;padding:10px;color:#7a5a00;font-weight:700">
+        بعد ما تحوّل، ابعت صورة التحويل على واتساب المطعم مع الأوردر — الصورة مش بتتبعت من الصفحة لوحدها.
+      </p>
     </div>
 
     <div class="warn">⚠️ تنبيه مهم: بعد إرسال الأوردر مش هينفع تعدّله. لو عايز أي حاجة تانية، اعمل أوردر جديد.</div>
 
-    <button class="btn wa" onclick="sendWA()">إرسال الأوردر على واتساب</button>
+    <button class="btn wa" onclick="sendWA()">افتح واتساب وابعت الأوردر</button>
     <button class="btn" style="background:#e5e7eb;color:#0f1b2d" onclick="closeSheet()">رجوع للمنيو</button>
   `;
   document.getElementById("sheet").classList.add("open");
@@ -165,6 +165,7 @@ function sendWA(){
   if(ph) msg += "\nالموبايل: " + ph;
   if(nt) msg += "\nملاحظات: " + nt;
   msg += "\n\n(الأوردر مش بيتعدل بعد الإرسال)";
+  msg += "\n(صورة التحويل هتبعتها في نفس المحادثة)";
   window.open("https://wa.me/201281989738?text=" + encodeURIComponent(msg), "_blank");
 }
 document.getElementById("sheet").addEventListener("click", e=>{ if(e.target.id==="sheet") closeSheet(); });
